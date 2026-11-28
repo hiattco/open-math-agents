@@ -26,3 +26,32 @@ At a node, P contains the points already included. Each pair of candidate points
 A set selecting only the first c cliques can add at most c points. If 44−|P| points are needed, the verifier therefore checks one child for each possible last selected vertex whose clique index is at least 44−|P|. In that child it includes the vertex, excludes all later vertices, and removes incompatible vertices. A leaf can also close if there are too few available vertices. The root input and complete consumption of its trace are checked. The verifier uses its own representation and never calls the search heuristic.
 
 The companion file `CliqueCertificates.lean` proves the conflict-pair, cardinality-leaf, clique-leaf and include/exclude rules for the project's `Set.IsAPOfLengthFree 3`. It imports `ShortIntervals.lean` in the parent directory. These generic rules are kernel-checked. The C++ verifier performs the concrete trace replay.
+
+## Positive pins and lower witness
+
+All fourteen negative pins follow from the twelve positives: every excluded position completes a progression with two required points. `ForcedPins.lean` proves this implication for the project predicate. `Witness.lean` gives an explicit 38-point set obeying all pins and proves its size, range, and progression-freeness in the Lean kernel.
+
+## Target-parameterized replay
+
+The following builds the target-parameterized generator and independent verifier. The trace goes through a FIFO, so disk usage stays small.
+
+```sh
+g++ -std=c++20 -O3 -march=native solve_target.cpp -o solve_target
+g++ -std=c++20 -O3 -march=native verify_target.cpp -o verify_target
+python3 stream.py root.pins --target 44
+```
+
+## SAT encoding
+
+`encoding.py` chooses a free vertex of maximum conflict degree, breaking ties by coordinate. Each binary decision excludes (0) or includes (1) that vertex. A CNF forbids incompatible pairs and all remaining free triples in arithmetic progression. A clique contains at most one selected position, so its OR records its exact contribution. A balanced totalizer asserts that at least 44 minus the number of pins are selected. The checked merge clauses and the existence of an extension for every assignment of the occupied leaves are formalized in `Totalizer.lean`. The Python translation to DIMACS is a separate implementation.
+
+A small proof packed with the source verifies the tooling with Python 3.11 and Lean 4.33.1 (Lean Std only):
+
+```sh
+python3 encoding.py 11111 sample.cnf
+lean --run Replay.lean sample.cnf sample-11111.lrat
+```
+
+This sample has 1,662 clauses and 141 replayed LRAT actions. CaDiCaL 2.1.2 reproduces the proof with `cadical -q --lrat sample.cnf regenerated.lrat` (exit status 20).
+
+`ProgressionEncoding.lean` proves two additional links to the original mathematical problem. A union of required and selected points is progression-free exactly when its unit, pair, and remaining triple exclusions all hold. For a partition into conflict cliques, the number selected equals the number of occupied cliques.
