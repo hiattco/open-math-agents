@@ -85,3 +85,16 @@ python3 /path/to/original/generate.py | python3 family_coverage.py 103-105-110.p
 ```
 
 The original enumeration is linked above. `Reflection.lean` proves reflection preserves the interval, cardinality and the project's AP-free predicate.
+
+## Verified family coverage
+
+Each positive result below has a complete independent trace replay. Canonical IDs include reflected assignments. The first eight forced boundary positions and the interval are common to all rows.
+
+| Pin file | Checked nodes | Canonical IDs |
+| --- | ---: | --- |
+| [103-104-110.pins](103-104-110.pins) | 63,266,897 | 7199, 7202, 7205, 7207 |
+| [103-105-110.pins](103-105-110.pins) | 66,014,171 | 7200, 7203, 7205, 7206 |
+
+Together these checks exclude a 44-element set in 7 canonical cubes: 7199, 7200, 7202, 7203, 7205, 7206, 7207.
+
+Each row can be reproduced with `python3 stream.py PIN_FILE`. The `.verified` files record the exact input, target and replay count. `CenterCover.lean` proves that the three center requirements 104, 105 and 106, their reflections, and the case with no intermediate center exhaust the family with 103 and 110 required.
