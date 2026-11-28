@@ -1,11 +1,11 @@
-# A 43-point upper bound for cube 7206 of the 212-point problem
+# Cube 7206 has maximum 38 in the 212-point problem
 
-Every subset of {1,…,212} with the membership requirements below and no nontrivial three-term arithmetic progression has at most 43 elements. The requirements are cube 7206 (zero-based) in [Connor Anderson's enumeration](https://github.com/connoranderson/open-math-agents/tree/ecf21f63170a3651a147d808fb65230a2b28e128/research/erdos-142/r3-212-cover). The masks are (325, 325, 165). This result settles one of 7,316 canonical cubes. It gives neither an upper bound for every cube nor an exact value for this cube.
+Every subset of {1,…,212} with the membership requirements below and no nontrivial three-term arithmetic progression has at most 38 elements, and the included witness attains 38. The requirements are cube 7206 (zero-based) in [Connor Anderson's enumeration](https://github.com/connoranderson/open-math-agents/tree/ecf21f63170a3651a147d808fb65230a2b28e128/research/erdos-142/r3-212-cover). The masks are (325, 325, 165). The exact maximum applies to this cube. The full problem has 7,316 canonical cubes.
 
 * Required: 1, 3, 7, 9, 103, 105, 108, 110, 204, 206, 210, 212.
 * Excluded: 2, 4, 5, 6, 8, 104, 106, 107, 109, 205, 207, 208, 209, 211.
 
-## Reproduce the exhaustive search
+## Reproduce the original exclusion of 44 points
 
 With a C++20 compiler on Linux, in this directory:
 
@@ -65,3 +65,23 @@ python3 replay.py
 ```
 
 `manifest.json` records both SHA-256 digests, the pinned coordinates and the Lean replay report for every leaf. The script checks the prefix-free partition covers the root and verifies each regenerated certificate. It reports if CaDiCaL generated a different valid proof. Use `--path 11111` for a single leaf.
+
+
+## Exact maximum 38
+
+The target-39 generator visited 226,747,232 nodes. The independent verifier replayed the generated trace completely and reported an upper bound of 38. Together with the Lean-checked witness in this directory, this gives the exact maximum. The check streams its trace and keeps only the result record.
+
+```sh
+python3 stream.py root.pins --target 39
+```
+
+## Neighboring center patterns
+
+With both nine-position boundary masks still 325, requiring just center positions 103, 105 and 110 suffices for the 43-point upper bound. All five other centers are free. The independent verifier accepted 66,014,171 nodes. Reflection gives the same bound for the mirrored requirement. Together these cover canonical IDs 7200, 7203, 7205 and 7206. The ten boundary exclusions follow from the eight boundary inclusions by `ForcedPins.lean`.
+
+```sh
+python3 stream.py 103-105-110.pins
+python3 /path/to/original/generate.py | python3 family_coverage.py 103-105-110.pins
+```
+
+The original enumeration is linked above. `Reflection.lean` proves reflection preserves the interval, cardinality and the project's AP-free predicate.
