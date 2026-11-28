@@ -162,4 +162,42 @@ theorem first_failure_exact {k : ℕ} (hk : 1 < k) :
   change S.card ≤ Set.IsAPOfLengthFree.maxCard k (a+1) at hlo
   omega
 
+/-- The shortest improved block has length p(k-1)+1 and forces exactly p omissions. -/
+theorem sharp_block_card {k : ℕ} (hk : 1 < k) :
+    let L := k.minFac*(k-1)+1
+    Set.IsAPOfLengthFree.maxCard k L+k.minFac = L := by
+  let p := k.minFac
+  let a := p*(k-1)
+  have hp : 1 < p := (Nat.minFac_prime (by omega : k ≠ 1)).one_lt
+  have hpk : p ≤ k := Nat.minFac_le (by omega)
+  have he : a+p=p*k := by
+    simpa only [a,Nat.mul_add,Nat.mul_one] using congrArg (p * ·) (Nat.sub_add_cancel (by omega : 1 ≤ k))
+  have he' : (p-1)*k+k=p*k := by
+    simpa only [Nat.add_mul,one_mul] using congrArg (· * k) (Nat.sub_add_cancel (by omega : 1 ≤ p))
+  have hq : a/k=p-1 := by
+    apply Nat.div_eq_of_lt_le
+    · omega
+    · rw [Nat.sub_add_cancel (by omega : 1 ≤ p)];omega
+  change Set.IsAPOfLengthFree.maxCard k (a+1)+p=a+1
+  have h := first_failure_exact hk
+  change Set.IsAPOfLengthFree.maxCard k (a+1) = a-a/k at h
+  have := Nat.div_le_self a k
+  omega
+
+theorem tile_sharp_block {k : ℕ} (hk : 1 < k) (N : ℕ) :
+    let L := k.minFac*(k-1)+1
+    Set.IsAPOfLengthFree.maxCard k N + (N/L)*k.minFac + (N%L)/k ≤ N := by
+  let L := k.minFac*(k-1)+1
+  change Set.IsAPOfLengthFree.maxCard k N + (N/L)*k.minFac + (N%L)/k ≤ N
+  have hdec : (N/L)*L+N%L=N := by simpa [Nat.mul_comm] using Nat.div_add_mod N L
+  have hsum := ErdosDensityScales.r_add_le hk ((N/L)*L) (N%L)
+  rw [hdec] at hsum
+  have hmul := ErdosDensityScales.r_mul_le hk L (N/L)
+  have h := sharp_block_card hk
+  change Set.IsAPOfLengthFree.maxCard k L+k.minFac=L at h
+  have hh := congrArg (N/L * ·) h
+  simp only [Nat.mul_add] at hh
+  have hrem := block_omissions hk (N%L)
+  omega
+
 end ShortIntervals
