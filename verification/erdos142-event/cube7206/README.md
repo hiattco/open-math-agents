@@ -55,3 +55,13 @@ lean --run Replay.lean sample.cnf sample-11111.lrat
 This sample has 1,662 clauses and 141 replayed LRAT actions. CaDiCaL 2.1.2 reproduces the proof with `cadical -q --lrat sample.cnf regenerated.lrat` (exit status 20).
 
 `ProgressionEncoding.lean` proves two additional links to the original mathematical problem. A union of required and selected points is progression-free exactly when its unit, pair, and remaining triple exclusions all hold. For a partition into conflict cliques, the number selected equals the number of occupied cliques.
+
+## Complete independent LRAT replay for cube 7206 at target 44
+
+The complete binary decision tree has 239 prefix-free leaves at depths 5 through 41. Lean Std accepted all 239 UNSAT certificates, totaling 19,763,003 LRAT actions over 1,003,837 clauses across the leaves. An independent pass regenerated every DIMACS digest and every recorded pin assignment from the published encoder. To reproduce the fixed cover, place CaDiCaL 2.1.2 and Lean 4.33.1 on PATH and run:
+
+```sh
+python3 replay.py
+```
+
+`manifest.json` records both SHA-256 digests, the pinned coordinates and the Lean replay report for every leaf. The script checks the prefix-free partition covers the root and verifies each regenerated certificate. It reports if CaDiCaL generated a different valid proof. Use `--path 11111` for a single leaf.
