@@ -94,7 +94,8 @@ Each positive result below has a complete independent trace replay. Canonical ID
 | --- | ---: | --- |
 | [103-104-110.pins](103-104-110.pins) | 63,266,897 | 7199, 7202, 7205, 7207 |
 | [103-105-110.pins](103-105-110.pins) | 66,014,171 | 7200, 7203, 7205, 7206 |
+| [103-106-110.pins](103-106-110.pins) | 75,378,588 | 7201, 7202, 7203, 7204 |
 
-Together these checks exclude a 44-element set in 7 canonical cubes: 7199, 7200, 7202, 7203, 7205, 7206, 7207.
+Together these checks exclude a 44-element set in 9 canonical cubes: 7199, 7200, 7201, 7202, 7203, 7204, 7205, 7206, 7207.
 
 Each row can be reproduced with `python3 stream.py PIN_FILE`. The `.verified` files record the exact input, target and replay count. `CenterCover.lean` proves that the three center requirements 104, 105 and 106, their reflections, and the case with no intermediate center exhaust the family with 103 and 110 required.
